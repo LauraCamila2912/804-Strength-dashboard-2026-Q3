@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>804 Strength · Q3 2026 KPI Dashboard</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{background:#e9ebee;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:#1a1a1a;-webkit-font-smoothing:antialiased}
+.page{width:1180px;margin:24px auto;background:#fff;border:1px solid #d4d6da;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.tophead{background:#000;color:#fff;padding:14px 22px;display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #1a1a1a}
+.tophead h1{font-size:14px;font-weight:600;letter-spacing:.3px}
+.tophead .sub{font-size:11px;font-weight:400;color:#bdbdbd;letter-spacing:.4px}
+.ctrl-bar{display:flex;align-items:center;gap:8px;padding:7px 22px;background:#f4f5f7;border-bottom:1px solid #d4d6da}
+.ctrl-bar button{font-size:9.5px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;padding:4px 12px;border:1px solid #bbb;background:#fff;cursor:pointer;color:#1a1a1a;font-family:inherit;transition:background .15s,color .15s}
+.ctrl-bar button:hover{background:#1a1a1a;color:#fff;border-color:#1a1a1a}
+.mode-badge{margin-left:auto;font-size:9px;letter-spacing:.9px;text-transform:uppercase;color:#9a9d9f;font-weight:600;border:1px solid #e3e4e7;padding:3px 9px;background:#fff}
+.body{padding:18px 22px 14px}
+.footer{border-top:1px solid #d4d6da;background:#fafbfc;padding:9px 22px;display:flex;justify-content:space-between;font-size:10px;color:#6b6f76;letter-spacing:.3px}
+.footer .brand{font-weight:700;color:#1a1a1a}
+/* Tabs */
+.tab-nav{display:flex;gap:3px;border-bottom:2px solid #1a1a1a;margin-bottom:16px}
+.tab-btn{font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;padding:7px 22px;border:1px solid #d4d6da;border-bottom:none;background:#f4f5f7;cursor:pointer;color:#6b6f76;font-family:inherit;transition:background .12s,color .12s;position:relative;top:2px}
+.tab-btn:hover{background:#e4e5e8;color:#1a1a1a}
+.tab-btn.active{background:#000;color:#fff;border-color:#000}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+/* Month sections */
+.month-section{border:1px solid #d4d6da;background:#fff;margin-bottom:12px}
+.month-hdr{background:#f4f5f7;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #d4d6da}
+.month-hdr-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:#0a0a0a}
+.clear-btn{font-size:8px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;padding:2px 9px;border:1px solid #c8c9cc;background:#fff;cursor:pointer;color:#6b6f76;font-family:inherit}
+.clear-btn:hover{background:#fbe2e2;color:#8a1f1f;border-color:#e3b6b6}
+.month-body{padding:14px}
+/* Input blocks */
+.inp-grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.inp-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.inp-block{display:flex;flex-direction:column;gap:4px}
+.inp-block label{font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:#6b6f76}
+.inp-block input[type=number]{width:100%;padding:5px 7px;font-size:11px;border:1px solid #d4d6da;background:#fff;color:#1a1a1a;font-family:inherit;-moz-appearance:textfield;appearance:textfield}
+.inp-block input[type=number]::-webkit-inner-spin-button,.inp-block input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none}
+.inp-block input[type=number]:focus{outline:none;border-color:#555}
+.inp-block input[type=number]:hover{border-color:#999}
+/* Social layout */
+.soc-grid{display:grid;grid-template-columns:1fr 1fr 200px;gap:12px}
+.soc-col{border:1px solid #ececec;padding:10px 12px;background:#fafbfc}
+.soc-col-hdr{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:#6b6f76;margin-bottom:8px;padding-bottom:5px;border-bottom:1px solid #ececec}
+/* Q3 placeholders */
+.q3-sum{background:#f4f5f7;border:1px solid #d4d6da;padding:14px 16px;margin-top:4px}
+.q3-sum-hdr{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:#0a0a0a;margin-bottom:6px;padding-bottom:6px;border-bottom:2px solid #1a1a1a}
+.placeholder-note{font-size:10.5px;color:#b0b3b8;font-style:italic;padding:4px 0}
+/* Q3 Overview */
+.ov-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:12px}
+.ov-section{border:1px solid #d4d6da;background:#fff;padding:12px 14px}
+.ov-section-hdr{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:#0a0a0a;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid #ececec}
+.ov-totals{border:1px solid #d4d6da;background:#fff;padding:14px 16px}
+.ov-totals-hdr{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:#0a0a0a;margin-bottom:10px;padding-bottom:6px;border-bottom:2px solid #1a1a1a}
+.ov-stat-row{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:12px}
+.ov-stat{text-align:center;padding:10px 4px;border:1px solid #ececec;background:#fafbfc}
+.ov-stat .on{font-size:20px;font-weight:700;color:#0a0a0a;line-height:1.1}
+.ov-stat .ol{font-size:8px;text-transform:uppercase;letter-spacing:.5px;color:#6b6f76;margin-top:3px}
+.ov-insight-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.ov-iblock{padding:9px 11px;border-left:3px solid #d4d6da;background:#fafbfc}
+.ov-iblock.g{border-left-color:#1d6b2a;background:#f2fbf3}
+.ov-iblock.r{border-left-color:#8a1f1f;background:#fdf2f2}
+.ov-iblock.y{border-left-color:#7a5a00;background:#fdfbee}
+.ov-iblock .ih{font-size:8.5px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:#6b6f76;margin-bottom:4px}
+.ov-iblock .ib{font-size:10.5px;line-height:1.5;color:#2b2d31}
+.chip{display:inline-block;font-size:9px;font-weight:700;letter-spacing:.5px;padding:2px 6px;text-transform:uppercase;border-radius:2px}
+.chip.green{background:#e3f3e4;color:#1d6b2a;border:1px solid #b9dcbd}
+.chip.yellow{background:#fcf3d9;color:#7a5a00;border:1px solid #e8d491}
+.chip.red{background:#fbe2e2;color:#8a1f1f;border:1px solid #e3b6b6}
+.calcs-row{display:flex;gap:8px;margin-top:10px;padding-top:10px;border-top:1px dotted #d4d6da;flex-wrap:wrap}
+.metric-pill{background:#f4f5f7;border:1px solid #e3e4e7;padding:6px 10px;text-align:center;min-width:76px}
+.metric-pill .mp-val{font-size:13px;font-weight:700;color:#0a0a0a;line-height:1.1}
+.metric-pill .mp-lbl{font-size:7.5px;text-transform:uppercase;letter-spacing:.5px;color:#6b6f76;margin-top:2px}
+.month-eval{margin-top:10px;padding:8px 10px;border-left:3px solid #d4d6da;background:#fafbfc}
+.month-eval.green{border-left-color:#1d6b2a;background:#f2fbf3}
+.month-eval.yellow{border-left-color:#7a5a00;background:#fdfbee}
+.month-eval.red{border-left-color:#8a1f1f;background:#fdf2f2}
+.eval-status{margin-bottom:5px}
+.eval-interp{font-size:10.5px;color:#2b2d31;line-height:1.45;margin-bottom:3px}
+.eval-action{font-size:9.5px;color:#6b6f76;font-style:italic}
+.ov-sum-row{font-size:10.5px;line-height:1.7;color:#2b2d31;padding:2px 0}
+.ov-sum-row strong{color:#0a0a0a}
+@media print{body{background:#fff}.page{margin:0;border:none;box-shadow:none}.ctrl-bar{display:none}@page{size:landscape}}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="tophead">
+    <div>
+      <h1>804 Strength · Q3 2026 KPI Dashboard</h1>
+      <div class="sub">Vara Digital Marketing | Internal Performance Sheet</div>
+    </div>
+    <div class="sub" style="text-align:right">Tabbed View · v2</div>
+  </div>
+
+  <div class="ctrl-bar">
+    <button onclick="saveAll(this)">Save All</button>
+    <button onclick="resetMonth()">Reset Month</button>
+    <button onclick="resetAll()">Reset All</button>
+    <button onclick="restoreDemo()">Restore Demo Data</button>
+    <span class="mode-badge">Interactive · v2</span>
+  </div>
+
+  <div class="body">
+
+    <div class="tab-nav">
+      <button class="tab-btn active" onclick="switchTab('newsletter',this)">① Newsletter</button>
+      <button class="tab-btn" onclick="switchTab('blogs',this)">② Blogs</button>
+      <button class="tab-btn" onclick="switchTab('social',this)">③ Social</button>
+      <button class="tab-btn" onclick="switchTab('overview',this)">④ Q3 Overview</button>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════ TAB 1: NEWSLETTER -->
+    <div id="tab-newsletter" class="tab-panel active">
+
+      <div class="month-section">
+        <div class="month-hdr">
+          <span class="month-hdr-title">July Newsletter</span>
+          <button class="clear-btn" onclick="clearSection('nl_jul')">Clear</button>
+        </div>
+        <div class="month-body">
+          <div class="inp-grid-4">
+            <div class="inp-block"><label>Delivered</label><input type="number" id="nl_jul_delivered" min="0" placeholder="0" oninput="autoSave()"></div>
+            <div class="inp-block"><label>Opens</label><input type="number" id="nl_jul_opens" min="0" placeholder="0" oninput="autoSave()"></div>
+            <div class="inp-block"><label>Clicks</label><input type="number" id="nl_jul_clicks" min="0" placeholder="0" oninput="autoSave()"></div>
+            <div class="inp-block"><label>Unsubscribes</label><input type="number" id="nl_jul_unsubs" min="0" placeholder="0" oninput="autoSave()"></div>
+          </div>
+          <div class="calcs-row" id="nl_jul_calcs" style="display:none">
+            <div class="metric-pill"><div class="mp-val" id="nl_jul_or">—</div><div class="mp-lbl">Open Rate</div></div>
+            <div class="metric-pill"><div class="mp-val" id="nl_jul_ctr">—</div><div class="mp-lbl">CTR</div></div>
+            <div class="metric-pill"><div class="mp-val" id="nl_jul_ctor">—</div><div class="mp-lbl">CTOR</div></div>
+            <div class="metric-pill"><div class="mp-val" id="nl_jul_ur">—</div><div class="mp-lbl">Unsub Rate</div></div>
+          </div>
+          <div class="month-eval" id="nl_jul_eval" style="display:none">
+            <div class="eval-status" id="nl_jul_chip"></div>
+            <div class="eval-interp" id="nl_jul_interp"></div>
+            <div class="eval-action" id="nl_jul_action"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="month-section">
+        <div class="month-hdr">
+          <span class="month-hdr-title">August Newsletter</span>
+          <button class="clear-btn" onclick="clearSection('nl_aug')">Clear</button>
+        </div>
+        <div class="month-body">
+          <div class="inp-grid-4">
+            <div class="inp-block"><label>Delivered</label><input type="number" id="nl_aug_delivered" min="0" placeholder="0" oninput="autoSave()"></div>
+            <div class="inp-block"><label>Opens</label><input type="number" id="nl_aug_opens" min="0" placeholder="0" oninput="autoSave()"></div>
+            <div class="inp-block"><label>Clicks</label><input type="number" id="nl_aug_clicks" min="0" placeholder="0" oninput="autoSave()"></div>
+            <div class="inp-block"><label>Unsubscribes</label><input type="number" id="nl_aug_unsubs" min="0" placeholder="0" oninput="autoSave()"></div>
+          </div>
+          <div class="calcs-row" id="nl_aug_calcs" style="display:none">
+            <div class="metric-pill"><div class="mp-val" id="nl_aug_or">—</div><div class="mp-lbl">Open Rate</div></div>
+            <div class="metric-pill"><div class="mp-val" id="nl_aug_ctr">—</div><div class="mp-lbl">CTR</div></div>
+            <div class="metric-pill"><div class="mp-val" id="nl_aug_ctor">—</div><div class="mp-lbl">CTOR</div></div>
+            <div class="metric-pill"><div class="mp-val" id="nl_aug_ur">—</div><div class="mp-lbl">Unsub Rate</div></div>
+          </div>
+          <div class="month-eval" id="nl_aug_eval" style="display:none">
+            <div class="eval-status" id="nl_aug_chip"></div>
+            <div class="eval-interp" id="nl_aug_interp"></div>
+            <div class="eval-action" id="nl_aug_action"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="month-section">
+        <div class="month-hdr">
+          <span class="month-hdr-title">September Newsletter</span>
+          <button class="clear-btn" onclick="clearSection('nl_sep')">Clear</button>
+        </div>
+        <div class="month-body">
+          <div class="inp-grid-4">
+            <div class="inp-block"><label>Delivered</label><input type="number" id="nl_sep_delivered" min="0" placeholder="0" oninput="autoSave()"></div>
+            <div class="inp-block"><label>Opens</label><input type="number" id="nl_sep_opens" min="0" placeholder="0" oninput="autoSave()"></div>
+            <div class="inp-block"><label>Clicks</label><input type="number" id="nl_sep_clicks" min="0" placeholder="0" oninput="autoSave()"></div>
+            <div class="inp-block"><label>Unsubscribes</label><input type="number" id="nl_sep_unsubs" min="0" placeholder="0" oninput="autoSave()"></div>
+          </div>
+          <div class="calcs-row" id="nl_sep_calcs" style="display:none">
+            <div class="metric-pill"><div class="mp-val" id="nl_sep_or">—</div><div class="mp-lbl">Open Rate</div></div>
+            <div class="metric-pill"><div class="mp-val" id="nl_sep_ctr">—</div><div class="mp-lbl">CTR</div></div>
+            <div class="metric-pill"><div class="mp-val" id="nl_sep_ctor">—</div><div class="mp-lbl">CTOR</div></div>
+            <div class="metric-pill"><div class="mp-val" id="nl_sep_ur">—</div><div class="mp-lbl">Unsub Rate</div></div>
+          </div>
+          <div class="month-eval" id="nl_sep_eval" style="display:none">
+            <div class="eval-status" id="nl_sep_chip"></div>
+            <div class="eval-interp" id="nl_sep_interp"></div>
+            <div class="eval-action" id="nl_sep_action"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="q3-sum">
+        <div class="q3-sum-hdr">Q3 Newsletter Summary</div>
+        <div class="placeholder-note">Per-month status, calculations, and Q3 combined chart will appear here in the next build.</div>
+      </div>
+
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════ TAB 2: BLOGS -->
+    <div id="tab-blogs" class="tab-panel">
+
+      <div class="month-section">
+        <div class="month-hdr">
+          <span class="month-hdr-title">July Blog</span>
+          <button class="clear-btn" onclick="clearSection('blog_jul')">Clear</button>
+        </div>
+        <div class="month-body">
+          <div class="inp-grid-4">
+            <div class="inp-block"><label>Engaged Sessions</label><input type="number" id="blog_jul_eng" min="0" placeholder="0" oninput="autoSave()"></div>
+            <div class="inp-block"><label>CTA Clicks</label><input type="number" id="blog_jul_cta" min="0" placeholder="0" oninput="autoSave()"></div>
+            <div class="inp-block"><label>Avg Eng. Time (sec)</label><input type="number" id="blog_jul_time" min="0" placeholder="0" oninput="autoSave()"></div>
+            <div class="inp-block"><label>Organic Clicks</label><input type="number" id="blog_jul_organic" min="0" placeholder="0" oninput="autoSave()"></div>
+          </div>
+          <div class="calcs-row" id="blog_jul_calcs" style="display:none">
+            <div class="metric-pill"><div class="mp-val" id="blog_jul_eng_val">—</div><div class="mp-lbl">Eng. Sessions</div></div>
+            <div class="metric-pill"><div class="mp-val" id="blog_jul_cta_rate">—</div><div class="mp-lbl">CTA Rate</div></div>
+          </div>
+          <div class="month-eval" id="blog_jul_eval" style="display:none">
+            <div class="eval-status" id="blog_jul_chip"></div>
+            <div class="eval-interp" id="blog_jul_interp"></div>
+            <div class="eval-action" id="blog_jul_action"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="month-section">
+        <div class="month-hdr">
+          <span class="month-hdr-title">August Blog</span>
+          <button class="clear-btn" onclick="clearSection('blog_aug')">Clear</button>
+        </div>
+        <div class="month-body">
+          <div class="inp-grid-4">
+            <div class="inp-block"><label>Engaged Sessions</label><input type="number" id="blog_aug_eng" min="0" placeholder="0" oninput="autoSave()"></div>
+            <div class="inp-block"><label>CTA Clicks</label><input type="number" id="blog_aug_cta" min="0" placeholder="0" oninput="autoSave()"></div>
+            <div class="inp-block"><label>Avg Eng. Time (sec)</label><input type="number" id="blog_aug_time" min="0" placeholder="0" oninput="autoSave()"></div>
+            <div class="inp-block"><label>Organic Clicks</label><input type="number" id="blog_aug_organic" min="0" placeholder="0" oninput="autoSave()"></div>
+          </div>
+          <div class="calcs-row" id="blog_aug_calcs" style="display:none">
+            <div class="metric-pill"><div class="mp-val" id="blog_aug_eng_val">—</div><div class="mp-lbl">Eng. Sessions</div></div>
+            <div class="metric-pill"><div class="mp-val" id="blog_aug_cta_rate">—</div><div class="mp-lbl">CTA Rate</div></div>
+          </div>
+          <div class="month-eval" id="blog_aug_eval" style="display:none">
+            <div class="eval-status" id="blog_aug_chip"></div>
+            <div class="eval-interp" id="blog_aug_interp"></div>
+            <div class="eval-action" id="blog_aug_action"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="month-section">
+        <div class="month-hdr">
+          <span class="month-hdr-title">September Blog</span>
+          <button class="clear-btn" onclick="clearSection('blog_sep')">Clear</button>
+        </div>
+        <div class="month-body">
+          <div class="inp-grid-4">
+            <div class="inp-block"><label>Engaged Sessions</label><input type="number" id="blog_sep_eng" min="0" placeholder="0" oninput="autoSave()"></div>
+            <div class="inp-block"><label>CTA Clicks</label><input type="number" id="blog_sep_cta" min="0" placeholder="0" oninput="autoSave()"></div>
+            <div class="inp-block"><label>Avg Eng. Time (sec)</label><input type="number" id="blog_sep_time" min="0" placeholder="0" oninput="autoSave()"></div>
+            <div class="inp-block"><label>Organic Clicks</label><input type="number" id="blog_sep_organic" min="0" placeholder="0" oninput="autoSave()"></div>
+          </div>
+          <div class="calcs-row" id="blog_sep_calcs" style="display:none">
+            <div class="metric-pill"><div class="mp-val" id="blog_sep_eng_val">—</div><div class="mp-lbl">Eng. Sessions</div></div>
+            <div class="metric-pill"><div class="mp-val" id="blog_sep_cta_rate">—</div><div class="mp-lbl">CTA Rate</div></div>
+          </div>
+          <div class="month-eval" id="blog_sep_eval" style="display:none">
+            <div class="eval-status" id="blog_sep_chip"></div>
+            <div class="eval-interp" id="blog_sep_interp"></div>
+            <div class="eval-action" id="blog_sep_action"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="q3-sum">
+        <div class="q3-sum-hdr">Q3 Blog Summary</div>
+        <div class="placeholder-note">Per-month status, CTA rate calculations, and Q3 combined chart will appear here in the next build.</div>
+      </div>
+
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════ TAB 3: SOCIAL -->
+    <div id="tab-social" class="tab-panel">
+
+      <!-- July Social -->
+      <div class="month-section">
+        <div class="month-hdr">
+          <span class="month-hdr-title">July Social</span>
+          <button class="clear-btn" onclick="clearSection('soc_jul')">Clear</button>
+        </div>
+        <div class="month-body">
+          <div class="soc-grid">
+            <div class="soc-col">
+              <div class="soc-col-hdr">Instagram</div>
+              <div class="inp-grid-2">
+                <div class="inp-block"><label>Followers</label><input type="number" id="ig_jul_fol" min="0" placeholder="0" oninput="autoSave()"></div>
+                <div class="inp-block"><label>Reach</label><input type="number" id="ig_jul_reach" min="0" placeholder="0" oninput="autoSave()"></div>
+                <div class="inp-block"><label>Likes</label><input type="number" id="ig_jul_likes" min="0" placeholder="0" oninput="autoSave()"></div>
+                <div class="inp-block"><label>Comments</label><input type="number" id="ig_jul_comments" min="0" placeholder="0" oninput="autoSave()"></div>
+                <div class="inp-block"><label>Shares</label><input type="number" id="ig_jul_shares" min="0" placeholder="0" oninput="autoSave()"></div>
+                <div class="inp-block"><label>Saves</label><input type="number" id="ig_jul_saves" min="0" placeholder="0" oninput="autoSave()"></div>
+              </div>
+              <div style="margin-top:8px">
+                <div class="inp-block"><label>Profile Visits</label><input type="number" id="ig_jul_visits" min="0" placeholder="0" oninput="autoSave()"></div>
+              </div>
+            </div>
+            <div class="soc-col">
+              <div class="soc-col-hdr">Facebook</div>
+              <div class="inp-grid-2">
+                <div class="inp-block"><label>Followers</label><input type="number" id="fb_jul_fol" min="0" placeholder="0" oninput="autoSave()"></div>
+                <div class="inp-block"><label>Reach</label><input type="number" id="fb_jul_reach" min="0" placeholder="0" oninput="autoSave()"></div>
+                <div class="inp-block"><label>Likes</label><input type="number" id="fb_jul_likes" min="0" placeholder="0" oninput="autoSave()"></div>
+                <div class="inp-block"><label>Comments</label><input type="number" id="fb_jul_comments" min="0" placeholder="0" oninput="autoSave()"></div>
+                <div class="inp-block"><label>Shares</label><input type="number" id="fb_jul_shares" min="0" placeholder="0" oninput="autoSave()"></div>
+                <div class="inp-block"><label>Profile Actions</label><input type="number" id="fb_jul_actions" min="0" placeholder="0" oninput="autoSave()"></div>
+              </div>
+            </div>
+            <div class="soc-col">
+              <div class="soc-col-hdr">Business Outcomes</div>
+              <div style="display:flex;flex-direction:column;gap:8px">
+                <div class="inp-block"><label>Consults Booked</label><input type="number" id="biz_jul_consults" min="0" placeholder="0" oninput="autoSave()"></div>
+                <div class="inp-block"><label>Trials Booked</label><input type="number" id="biz_jul_trials" min="0" placeholder="0" oninput="autoSave()"></div>
+                <div class="inp-block"><label>Memberships Started</label><input type="number" id="biz_jul_members" min="0" placeholder="0" oninput="autoSave()"></div>
+              </div>
+            </div>
+          </div>
+          <div class="calcs-row" id="soc_jul_calcs" style="display:none">
+            <div class="metric-pill"><div class="mp-val" id="soc_jul_ig_delta">—</div><div class="mp-lbl">IG Delta</div></div>
+            <div class="metric-pill"><div class="mp-val" id="soc_jul_ig_growth">—</div><div class="mp-lbl">IG Growth %</div></div>
+            <div class="metric-pill"><div class="mp-val" id="soc_jul_fb_delta">—</div><div class="mp-lbl">FB Delta</div></div>
+            <div class="metric-pill"><div class="mp-val" id="soc_jul_fb_growth">—</div><div class="mp-lbl">FB Growth %</div></div>
+            <div class="metric-pill"><div class="mp-val" id="soc_jul_ig_er">—</div><div class="mp-lbl">IG Eng. Rate</div></div>
+          </div>
+          <div class="month-eval" id="soc_jul_eval" style="display:none">
+            <div class="eval-status" id="soc_jul_chip"></div>
+            <div class="eval-interp" id="soc_jul_interp"></div>
+            <div class="eval-action" id="soc_jul_action"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- August Social -->
+      <div class="month-section">
+        <div class="month-hdr">
+          <span class="month-hdr-title">August Social</span>
+          <button class="clear-btn" onclick="clearSection('soc_aug')">Clear</button>
+        </div>
+        <div class="month-body">
+          <div class="soc-grid">
+            <div class="soc-col">
+              <div class="soc-col-hdr">Instagram</div>
+              <div class="inp-grid-2">
+                <div class="inp-block"><label>Followers</label><input type="number" id="ig_aug_fol" min="0" placeholder="0" oninput="autoSave()"></div>
+                <div class="inp-block"><label>Reach</label><input type="number" id="ig_aug_reach" min="0" placeholder="0" oninput="autoSave()"></div>
+                <div class="inp-block"><label>Likes</label><input type="number" id="ig_aug_likes" min="0" placeholder="0" oninput="autoSave()"></div>
+                <div class="inp-block"><label>Comments</label><input type="number" id="ig_aug_comments" min="0" placeholder="0" oninput="autoSave()"></div>
+                <div class="inp-block"><label>Shares</label><input type="number" id="ig_aug_shares" min="0" placeholder="0" oninput="autoSave()"></div>
+                <div class="inp-block"><label>Saves</label><input type="number" id="ig_aug_saves" min="0" placeholder="0" oninput="autoSave()"></div>
+              </div>
+              <div style="margin-top:8px">
+                <div class="inp-block"><label>Profile Visits</label><input type="number" id="ig_aug_visits" min="0" placeholder="0" oninput="autoSave()"></div>
+              </div>
+            </div>
+            <div class="soc-col">
+              <div class="soc-col-hdr">Facebook</div>
+              <div class="inp-grid-2">
+                <div class="inp-block"><label>Followers</label><input type="number" id="fb_aug_fol" min="0" placeholder="0" oninput="autoSave()"></div>
+                <div class="inp-block"><label>Reach</label><input type="number" id="fb_aug_reach" min="0" placeholder="0" oninput="autoSave()"></div>
+                <div class="inp-block"><label>Likes</label><input type="number" id="fb_aug_likes" min="0" placeholder="0" oninput="autoSave()"></div>
+                <div class="inp-block"><label>Comments</label><input type="number" id="fb_aug_comments" min="0" placeholder="0" oninput="autoSave()"></div>
+                <div class="inp-block"><label>Shares</label><input type="number" id="fb_aug_shares" min="0" placeholder="0" oninput="autoSave()"></div>
+                <div class="inp-block"><label>Profile Actions</label><input type="number" id="fb_aug_actions" min="0" placeholder="0" oninput="autoSave()"></div>
+              </div>
+            </div>
+            <div class="soc-col">
+              <div class="soc-col-hdr">Business Outcomes</div>
+              <div style="display:flex;flex-direction:column;gap:8px">
+                <div class="inp-block"><label>Consults Booked</label><input type="number" id="biz_aug_consults" min="0" placeholder="0" oninput="autoSave()"></div>
+                <div class="inp-block"><label>Trials Booked</label><input type="number" id="biz_aug_trials" min="0" placeholder="0" oninput="autoSave()"></div>
+                <div class="inp-block"><label>Memberships Started</label><input type="number" id="biz_aug_members" min="0" placeholder="0" oninput="autoSave()"></div>
+              </div>
+            </div>
+          </div>
+          <div class="calcs-row" id="soc_aug_calcs" style="display:none">
+            <div class="metric-pill"><div class="mp-val" id="soc_aug_ig_delta">—</div><div class="mp-lbl">IG Delta</div></div>
+            <div class="metric-pill"><div class="mp-val" id="soc_aug_ig_growth">—</div><div class="mp-lbl">IG Growth %</div></div>
+            <div class="metric-pill"><div class="mp-val" id="soc_aug_fb_delta">—</div><div class="mp-lbl">FB Delta</div></div>
+            <div class="metric-pill"><div class="mp-val" id="soc_aug_fb_growth">—</div><div class="mp-lbl">FB Growth %</div></div>
+            <div class="metric-pill"><div class="mp-val" id="soc_aug_ig_er">—</div><div class="mp-lbl">IG Eng. Rate</div></div>
+          </div>
+          <div class="month-eval" id="soc_aug_eval" style="display:none">
+            <div class="eval-status" id="soc_aug_chip"></div>
+            <div class="eval-interp" id="soc_aug_interp"></div>
+            <div class="eval-action" id="soc_aug_action"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- September Social -->
+      <div class="month-section">
+        <div class="month-hdr">
+          <span class="month-hdr-title">September Social</span>
+          <button class="clear-btn" onclick="clearSection('soc_sep')">Clear</button>
+        </div>
+        <div class="month-body">
+          <div class="soc-grid">
+            <div class="soc-col">
+              <div class="soc-col-hdr">Instagram</div>
+              <div class="inp-grid-2">
+                <div class="inp-block"><label>Followers</label><input type="number" id="ig_sep_fol" min="0" placeholder="0" oninput="autoSave()"></div>
+                <div class="inp-block"><label>Reach</label><input type="number" id="ig_sep_reach" min="0" placeholder="0" oninput="autoSave()"></div>
+                <div class="inp-block"><label>Likes</label><input type="number" id="ig_sep_likes" min="0" placeholder="0" oninput="autoSave()"></div>
+                <div class="inp-block"><label>Comments</label><input type="number" id="ig_sep_comments" min="0" placeholder="0" oninput="autoSave()"></div>
+                <div class="inp-block"><label>Shares</label><input type="number" id="ig_sep_shares" min="0" placeholder="0" oninput="autoSave()"></div>
+                <div class="inp-block"><label>Saves</label><input type="number" id="ig_sep_saves" min="0" placeholder="0" oninput="autoSave()"></div>
+              </div>
+              <div style="margin-top:8px">
+                <div class="inp-block"><label>Profile Visits</label><input type="number" id="ig_sep_visits" min="0" placeholder="0" oninput="autoSave()"></div>
+              </div>
+            </div>
+            <div class="soc-col">
+              <div class="soc-col-hdr">Facebook</div>
+              <div class="inp-grid-2">
+                <div class="inp-block"><label>Followers</label><input type="number" id="fb_sep_fol" min="0" placeholder="0" oninput="autoSave()"></div>
+                <div class="inp-block"><label>Reach</label><input type="number" id="fb_sep_reach" min="0" placeholder="0" oninput="autoSave()"></div>
+                <div class="inp-block"><label>Likes</label><input type="number" id="fb_sep_likes" min="0" placeholder="0" oninput="autoSave()"></div>
+                <div class="inp-block"><label>Comments</label><input type="number" id="fb_sep_comments" min="0" placeholder="0" oninput="autoSave()"></div>
+                <div class="inp-block"><label>Shares</label><input type="number" id="fb_sep_shares" min="0" placeholder="0" oninput="autoSave()"></div>
+                <div class="inp-block"><label>Profile Actions</label><input type="number" id="fb_sep_actions" min="0" placeholder="0" oninput="autoSave()"></div>
+              </div>
+            </div>
+            <div class="soc-col">
+              <div class="soc-col-hdr">Business Outcomes</div>
+              <div style="display:flex;flex-direction:column;gap:8px">
+                <div class="inp-block"><label>Consults Booked</label><input type="number" id="biz_sep_consults" min="0" placeholder="0" oninput="autoSave()"></div>
+                <div class="inp-block"><label>Trials Booked</label><input type="number" id="biz_sep_trials" min="0" placeholder="0" oninput="autoSave()"></div>
+                <div class="inp-block"><label>Memberships Started</label><input type="number" id="biz_sep_members" min="0" placeholder="0" oninput="autoSave()"></div>
+              </div>
+            </div>
+          </div>
+          <div class="calcs-row" id="soc_sep_calcs" style="display:none">
+            <div class="metric-pill"><div class="mp-val" id="soc_sep_ig_delta">—</div><div class="mp-lbl">IG Delta</div></div>
+            <div class="metric-pill"><div class="mp-val" id="soc_sep_ig_growth">—</div><div class="mp-lbl">IG Growth %</div></div>
+            <div class="metric-pill"><div class="mp-val" id="soc_sep_fb_delta">—</div><div class="mp-lbl">FB Delta</div></div>
+            <div class="metric-pill"><div class="mp-val" id="soc_sep_fb_growth">—</div><div class="mp-lbl">FB Growth %</div></div>
+            <div class="metric-pill"><div class="mp-val" id="soc_sep_ig_er">—</div><div class="mp-lbl">IG Eng. Rate</div></div>
+          </div>
+          <div class="month-eval" id="soc_sep_eval" style="display:none">
+            <div class="eval-status" id="soc_sep_chip"></div>
+            <div class="eval-interp" id="soc_sep_interp"></div>
+            <div class="eval-action" id="soc_sep_action"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="q3-sum">
+        <div class="q3-sum-hdr">Q3 Social Summary</div>
+        <div class="placeholder-note">Follower deltas, growth %, ER, monthly status, and Q3 combined charts will appear here in the next build.</div>
+      </div>
+
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════ TAB 4: Q3 OVERVIEW -->
+    <div id="tab-overview" class="tab-panel">
+
+      <div class="ov-grid">
+        <div class="ov-section">
+          <div class="ov-section-hdr">Newsletter Q3</div>
+          <div id="ov_nl_body"><div class="placeholder-note">Enter newsletter data to populate.</div></div>
+        </div>
+        <div class="ov-section">
+          <div class="ov-section-hdr">Blogs Q3</div>
+          <div id="ov_blog_body"><div class="placeholder-note">Enter blog data to populate.</div></div>
+        </div>
+        <div class="ov-section">
+          <div class="ov-section-hdr">Social Q3</div>
+          <div id="ov_soc_body"><div class="placeholder-note">Enter social data to populate.</div></div>
+        </div>
+      </div>
+
+      <div class="ov-totals">
+        <div class="ov-totals-hdr">Q3 Overall Totals</div>
+        <div class="ov-stat-row">
+          <div class="ov-stat"><div class="on" id="ov_members">—</div><div class="ol">Members Started</div></div>
+          <div class="ov-stat"><div class="on" id="ov_consults">—</div><div class="ol">Consults Booked</div></div>
+          <div class="ov-stat"><div class="on" id="ov_trials">—</div><div class="ol">Trials Booked</div></div>
+          <div class="ov-stat"><div class="on" id="ov_ig_growth">—</div><div class="ol">IG Follower Growth</div></div>
+          <div class="ov-stat"><div class="on" id="ov_fb_growth">—</div><div class="ol">FB Follower Growth</div></div>
+        </div>
+        <div class="ov-insight-row">
+          <div class="ov-iblock g"><div class="ih">Top-Performing Month</div><div class="ib" id="ov_best">Enter data across all tabs.</div></div>
+          <div class="ov-iblock r"><div class="ih">Weakest Workflow Stage</div><div class="ib" id="ov_weakest">Enter data across all tabs.</div></div>
+          <div class="ov-iblock y"><div class="ih">Top Recommendation — Q4</div><div class="ib" id="ov_rec">Enter data across all tabs.</div></div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <div class="footer">
+    <div><span class="brand">804 Strength</span> · Q3 2026 KPI Dashboard</div>
+    <div id="footer_date">Updated: May 27, 2026 · Source: GA4 · GHL · Meta Insights · GBP</div>
+  </div>
+
+</div>
+<script>
+var FIELD_IDS = [
+  // Newsletter
+  'nl_jul_delivered','nl_jul_opens','nl_jul_clicks','nl_jul_unsubs',
+  'nl_aug_delivered','nl_aug_opens','nl_aug_clicks','nl_aug_unsubs',
+  'nl_sep_delivered','nl_sep_opens','nl_sep_clicks','nl_sep_unsubs',
+  // Blogs
+  'blog_jul_eng','blog_jul_cta','blog_jul_time','blog_jul_organic',
+  'blog_aug_eng','blog_aug_cta','blog_aug_time','blog_aug_organic',
+  'blog_sep_eng','blog_sep_cta','blog_sep_time','blog_sep_organic',
+  // IG
+  'ig_jul_fol','ig_jul_reach','ig_jul_likes','ig_jul_comments','ig_jul_shares','ig_jul_saves','ig_jul_visits',
+  'ig_aug_fol','ig_aug_reach','ig_aug_likes','ig_aug_comments','ig_aug_shares','ig_aug_saves','ig_aug_visits',
+  'ig_sep_fol','ig_sep_reach','ig_sep_likes','ig_sep_comments','ig_sep_shares','ig_sep_saves','ig_sep_visits',
+  // FB
+  'fb_jul_fol','fb_jul_reach','fb_jul_likes','fb_jul_comments','fb_jul_shares','fb_jul_actions',
+  'fb_aug_fol','fb_aug_reach','fb_aug_likes','fb_aug_comments','fb_aug_shares','fb_aug_actions',
+  'fb_sep_fol','fb_sep_reach','fb_sep_likes','fb_sep_comments','fb_sep_shares','fb_sep_actions',
+  // Business
+  'biz_jul_consults','biz_jul_trials','biz_jul_members',
+  'biz_aug_consults','biz_aug_trials','biz_aug_members',
+  'biz_sep_consults','biz_sep_trials','biz_sep_members'
+];
+
+// Social section field prefixes for clearSection
+var SOC_PREFIXES = {
+  jul: ['ig_jul','fb_jul','biz_jul'],
+  aug: ['ig_aug','fb_aug','biz_aug'],
+  sep: ['ig_sep','fb_sep','biz_sep']
+};
+
+var DEMO = {
+  nl_jul_delivered:'448', nl_jul_opens:'259', nl_jul_clicks:'76',  nl_jul_unsubs:'10',
+  nl_aug_delivered:'520', nl_aug_opens:'302', nl_aug_clicks:'89',  nl_aug_unsubs:'8',
+  nl_sep_delivered:'510', nl_sep_opens:'306', nl_sep_clicks:'95',  nl_sep_unsubs:'7',
+  blog_jul_eng:'118', blog_jul_cta:'4',  blog_jul_time:'135', blog_jul_organic:'88',
+  blog_aug_eng:'142', blog_aug_cta:'6',  blog_aug_time:'148', blog_aug_organic:'112',
+  blog_sep_eng:'165', blog_sep_cta:'8',  blog_sep_time:'162', blog_sep_organic:'135',
+  ig_jul_fol:'579',  ig_jul_reach:'1240', ig_jul_likes:'87',  ig_jul_comments:'23', ig_jul_shares:'12', ig_jul_saves:'31', ig_jul_visits:'156',
+  ig_aug_fol:'612',  ig_aug_reach:'1480', ig_aug_likes:'102', ig_aug_comments:'28', ig_aug_shares:'15', ig_aug_saves:'38', ig_aug_visits:'178',
+  ig_sep_fol:'648',  ig_sep_reach:'1620', ig_sep_likes:'118', ig_sep_comments:'32', ig_sep_shares:'18', ig_sep_saves:'44', ig_sep_visits:'195',
+  fb_jul_fol:'434',  fb_jul_reach:'890',  fb_jul_likes:'45',  fb_jul_comments:'8',  fb_jul_shares:'6',  fb_jul_actions:'22',
+  fb_aug_fol:'451',  fb_aug_reach:'960',  fb_aug_likes:'52',  fb_aug_comments:'11', fb_aug_shares:'8',  fb_aug_actions:'28',
+  fb_sep_fol:'462',  fb_sep_reach:'1040', fb_sep_likes:'58',  fb_sep_comments:'13', fb_sep_shares:'9',  fb_sep_actions:'31',
+  biz_jul_consults:'1', biz_jul_trials:'1', biz_jul_members:'0',
+  biz_aug_consults:'2', biz_aug_trials:'2', biz_aug_members:'1',
+  biz_sep_consults:'3', biz_sep_trials:'2', biz_sep_members:'2'
+};
+
+// ─── Tab navigation ──────────────────────────────────────────────────────────
+function switchTab(tabId, btn){
+  document.querySelectorAll('.tab-panel').forEach(function(p){ p.classList.remove('active'); });
+  document.querySelectorAll('.tab-btn').forEach(function(b){ b.classList.remove('active'); });
+  document.getElementById('tab-' + tabId).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ─── Helpers ─────────────────────────────────────────────────────────────────
+function v(id){ return parseFloat(document.getElementById(id).value) || 0; }
+
+function setText(id, val){
+  var el = document.getElementById(id);
+  if(el) el.textContent = val;
+}
+
+// ─── Auto-save + calculate ────────────────────────────────────────────────────
+function autoSave(){
+  var data = {};
+  FIELD_IDS.forEach(function(id){
+    var el = document.getElementById(id);
+    if(el) data[id] = el.value;
+  });
+  localStorage.setItem('804_v3', JSON.stringify(data));
+  calculate();
+}
+
+// ─── Master calculate ─────────────────────────────────────────────────────────
+function calculate(){
+  calcNL('jul'); calcNL('aug'); calcNL('sep');
+  calcBlog('jul'); calcBlog('aug'); calcBlog('sep');
+  var IG0 = 579, FB0 = 434;
+  var igJul = v('ig_jul_fol'), fbJul = v('fb_jul_fol');
+  var igAug = v('ig_aug_fol'), fbAug = v('fb_aug_fol');
+  calcSocial('jul', IG0, FB0);
+  calcSocial('aug', igJul > 0 ? igJul : IG0, fbJul > 0 ? fbJul : FB0);
+  calcSocial('sep', igAug > 0 ? igAug : (igJul > 0 ? igJul : IG0),
+                    fbAug > 0 ? fbAug : (fbJul > 0 ? fbJul : FB0));
+  updateOverview();
+}
+
+// ─── Newsletter ───────────────────────────────────────────────────────────────
+function calcNL(m){
+  var del = v('nl_'+m+'_delivered');
+  if(del === 0){ hideCalcs('nl_'+m); return; }
+  var opens = v('nl_'+m+'_opens'), clicks = v('nl_'+m+'_clicks'), unsubs = v('nl_'+m+'_unsubs');
+  var or   = opens / del * 100;
+  var ctr  = clicks / del * 100;
+  var ctor = opens > 0 ? clicks / opens * 100 : 0;
+  var ur   = unsubs / del * 100;
+  setText('nl_'+m+'_or',   or.toFixed(1)+'%');
+  setText('nl_'+m+'_ctr',  ctr.toFixed(1)+'%');
+  setText('nl_'+m+'_ctor', ctor.toFixed(1)+'%');
+  setText('nl_'+m+'_ur',   ur.toFixed(2)+'%');
+  showEl('nl_'+m+'_calcs');
+  var cls, interp, action;
+  if(or >= 55){
+    cls = 'green'; interp = 'Strong open rate. Subject line and audience alignment are healthy.';
+    action = ctr < 10 ? '→ Good opens, low CTR — improve CTA hierarchy and section order.'
+                      : '→ On track. Repeat this subject line pattern.';
+  } else if(or >= 45){
+    cls = 'yellow'; interp = 'Open rate below the green threshold. Subject line or send timing may be the issue.';
+    action = '→ Optimize subject line, timing, or list segmentation before next send.';
+  } else {
+    cls = 'red'; interp = 'Open rate critically low. Likely audience mismatch, weak subject line, or send timing.';
+    action = '→ Revise subject line, timing, and segmentation before next issue.';
+  }
+  showEval('nl_'+m, cls, or.toFixed(1)+'% open', interp, action);
+}
+
+// ─── Blogs ────────────────────────────────────────────────────────────────────
+function calcBlog(m){
+  var eng = v('blog_'+m+'_eng');
+  if(eng === 0){ hideCalcs('blog_'+m); return; }
+  var cta = v('blog_'+m+'_cta');
+  var ctaRate = cta / eng * 100;
+  setText('blog_'+m+'_eng_val',  eng);
+  setText('blog_'+m+'_cta_rate', ctaRate > 0 ? ctaRate.toFixed(2)+'%' : '—');
+  showEl('blog_'+m+'_calcs');
+  var cls, interp, action;
+  if(eng >= 100){
+    cls = 'green'; interp = 'Engaged sessions are strong. Topic and title matched reader intent.';
+    action = ctaRate > 0 && ctaRate < 1.5
+      ? '→ Strong sessions, low CTA rate — improve internal CTA placement.'
+      : '→ On track. Maintain this topic angle.';
+  } else if(eng >= 60){
+    cls = 'yellow'; interp = 'Topic has interest but distribution or headline may be limiting reach.';
+    action = '→ Strengthen distribution and refine title framing for next blog.';
+  } else {
+    cls = 'red'; interp = 'Low engaged sessions. Headline, angle, or distribution needs improvement.';
+    action = '→ Revise content angle and distribution strategy before next blog.';
+  }
+  showEval('blog_'+m, cls, eng+' sessions', interp, action);
+}
+
+// ─── Social ───────────────────────────────────────────────────────────────────
+function calcSocial(m, igPrev, fbPrev){
+  var igFol   = v('ig_'+m+'_fol');
+  var igLikes = v('ig_'+m+'_likes');
+  var igComm  = v('ig_'+m+'_comments');
+  var igShare = v('ig_'+m+'_shares');
+  var igSaves = v('ig_'+m+'_saves');
+  var fbFol   = v('fb_'+m+'_fol');
+  if(igFol === 0 && igLikes === 0 && fbFol === 0){ hideCalcs('soc_'+m); return; }
+
+  var igD = igFol > 0 && igPrev > 0 ? igFol - igPrev : null;
+  var igG = igD !== null && igPrev > 0 ? igD / igPrev * 100 : null;
+  var fbD = fbFol > 0 && fbPrev > 0 ? fbFol - fbPrev : null;
+  var fbG = fbD !== null && fbPrev > 0 ? fbD / fbPrev * 100 : null;
+  var igEng = igLikes + igComm + igShare + igSaves;
+  var igER  = igFol > 0 && igEng > 0 ? igEng / igFol * 100 : null;
+
+  setText('soc_'+m+'_ig_delta',  igD !== null ? (igD >= 0 ? '+' : '')+igD : '—');
+  setText('soc_'+m+'_ig_growth', igG !== null ? (igG >= 0 ? '+' : '')+igG.toFixed(1)+'%' : '—');
+  setText('soc_'+m+'_fb_delta',  fbD !== null ? (fbD >= 0 ? '+' : '')+fbD : '—');
+  setText('soc_'+m+'_fb_growth', fbG !== null ? (fbG >= 0 ? '+' : '')+fbG.toFixed(1)+'%' : '—');
+  setText('soc_'+m+'_ig_er',     igER !== null ? igER.toFixed(2)+'%' : '—');
+  showEl('soc_'+m+'_calcs');
+
+  if(igER !== null){
+    var cls, interp, action;
+    if(igER >= 4){
+      cls = 'green'; interp = 'IG engagement rate is strong for this audience size. Content is resonating.';
+      action = '→ Repeat this content theme and creative format next month.';
+    } else if(igER >= 2.5){
+      cls = 'yellow'; interp = 'Engagement is visible but not sticky. Hook or format needs refinement.';
+      action = '→ Improve hook quality. Try more save-worthy or share-driven content.';
+    } else {
+      cls = 'red'; interp = 'Low IG engagement rate. Content angle, format, or posting logic needs review.';
+      action = '→ Change content angle or creative format before next posting cycle.';
+    }
+    showEval('soc_'+m, cls, 'IG ER '+igER.toFixed(2)+'%', interp, action);
+  } else {
+    hideEl('soc_'+m+'_eval');
+  }
+}
+
+// ─── Q3 Overview ─────────────────────────────────────────────────────────────
+function updateOverview(){
+  var months = ['jul','aug','sep'];
+  var labels = {jul:'July', aug:'August', sep:'September'};
+
+  // Totals
+  var totalM = 0, totalC = 0, totalT = 0;
+  months.forEach(function(m){
+    totalM += v('biz_'+m+'_members');
+    totalC += v('biz_'+m+'_consults');
+    totalT += v('biz_'+m+'_trials');
+  });
+  setText('ov_members', totalM > 0 ? totalM : '—');
+  setText('ov_consults', totalC > 0 ? totalC : '—');
+  setText('ov_trials',   totalT > 0 ? totalT : '—');
+
+  // IG / FB growth
+  var IG0 = 579, FB0 = 434;
+  var igGrow = 0, fbGrow = 0, igHas = false, fbHas = false;
+  var igPrev = IG0, fbPrev = FB0;
+  months.forEach(function(m){
+    var igCur = v('ig_'+m+'_fol'), fbCur = v('fb_'+m+'_fol');
+    if(igCur > 0){ igGrow += igCur - igPrev; igPrev = igCur; igHas = true; }
+    if(fbCur > 0){ fbGrow += fbCur - fbPrev; fbPrev = fbCur; fbHas = true; }
+  });
+  setText('ov_ig_growth', igHas ? (igGrow >= 0 ? '+' : '')+igGrow : '—');
+  setText('ov_fb_growth', fbHas ? (fbGrow >= 0 ? '+' : '')+fbGrow : '—');
+
+  // Newsletter Q3 section
+  var nlData = months.map(function(m){
+    var del = v('nl_'+m+'_delivered');
+    if(del === 0) return null;
+    return { m:m, or: v('nl_'+m+'_opens')/del*100, ctr: v('nl_'+m+'_clicks')/del*100 };
+  }).filter(Boolean);
+
+  if(nlData.length > 0){
+    nlData.sort(function(a,b){ return b.or - a.or; });
+    var nlBest = nlData[0], nlWorst = nlData[nlData.length-1];
+    var nlHTML = nlData.map(function(d){
+      return '<div class="ov-sum-row"><strong>'+labels[d.m]+':</strong> '+d.or.toFixed(1)+'% open · '+d.ctr.toFixed(1)+'% CTR</div>';
+    }).join('');
+    nlHTML += '<div class="ov-sum-row" style="margin-top:6px;color:#1d6b2a"><strong>↑ Best:</strong> '+labels[nlBest.m]+' ('+nlBest.or.toFixed(1)+'%)</div>';
+    if(nlData.length > 1) nlHTML += '<div class="ov-sum-row" style="color:#8a1f1f"><strong>↓ Weakest:</strong> '+labels[nlWorst.m]+' ('+nlWorst.or.toFixed(1)+'%)</div>';
+    setHTML('ov_nl_body', nlHTML);
+  } else {
+    setHTML('ov_nl_body', '<div class="placeholder-note">Enter newsletter data to populate.</div>');
+  }
+
+  // Blog Q3 section
+  var blogData = months.map(function(m){
+    var eng = v('blog_'+m+'_eng');
+    if(eng === 0) return null;
+    var cta = v('blog_'+m+'_cta');
+    return { m:m, eng:eng, ctaR: cta/eng*100 };
+  }).filter(Boolean);
+
+  if(blogData.length > 0){
+    blogData.sort(function(a,b){ return b.eng - a.eng; });
+    var bBest = blogData[0], bWorst = blogData[blogData.length-1];
+    var bHTML = blogData.map(function(d){
+      return '<div class="ov-sum-row"><strong>'+labels[d.m]+':</strong> '+d.eng+' eng. sessions · '+d.ctaR.toFixed(2)+'% CTA</div>';
+    }).join('');
+    bHTML += '<div class="ov-sum-row" style="margin-top:6px;color:#1d6b2a"><strong>↑ Best:</strong> '+labels[bBest.m]+' ('+bBest.eng+' sessions)</div>';
+    if(blogData.length > 1) bHTML += '<div class="ov-sum-row" style="color:#8a1f1f"><strong>↓ Weakest:</strong> '+labels[bWorst.m]+' ('+bWorst.eng+' sessions)</div>';
+    setHTML('ov_blog_body', bHTML);
+  } else {
+    setHTML('ov_blog_body', '<div class="placeholder-note">Enter blog data to populate.</div>');
+  }
+
+  // Social Q3 section
+  var socData = months.map(function(m){
+    var fol = v('ig_'+m+'_fol');
+    var eng = v('ig_'+m+'_likes')+v('ig_'+m+'_comments')+v('ig_'+m+'_shares')+v('ig_'+m+'_saves');
+    if(fol === 0 && eng === 0) return null;
+    var er = fol > 0 && eng > 0 ? eng/fol*100 : null;
+    return { m:m, fol:fol, er:er, mem:v('biz_'+m+'_members') };
+  }).filter(Boolean);
+
+  if(socData.length > 0){
+    var sHTML = socData.map(function(d){
+      return '<div class="ov-sum-row"><strong>'+labels[d.m]+':</strong> IG '+d.fol+' followers'+(d.er !== null ? ' · ER '+d.er.toFixed(2)+'%' : '')+' · '+d.mem+' member'+(d.mem!==1?'s':'')+'</div>';
+    }).join('');
+    sHTML += '<div class="ov-sum-row" style="margin-top:6px"><strong>Q3 Members Started:</strong> '+totalM+'</div>';
+    sHTML += '<div class="ov-sum-row"><strong>IG Follower Growth:</strong> '+(igHas ? (igGrow>=0?'+':'')+igGrow : '—')+'</div>';
+    setHTML('ov_soc_body', sHTML);
+  } else {
+    setHTML('ov_soc_body', '<div class="placeholder-note">Enter social data to populate.</div>');
+  }
+
+  // Best/weakest month (by members)
+  var mData = months.map(function(m){ return {m:m, score: v('biz_'+m+'_members')*3 + v('biz_'+m+'_consults')}; })
+                    .filter(function(d){ return d.score > 0; });
+  if(mData.length >= 2){
+    mData.sort(function(a,b){ return b.score - a.score; });
+    setText('ov_best',    labels[mData[0].m]+' — highest conversions');
+    setText('ov_weakest', labels[mData[mData.length-1].m]+' — lowest conversions');
+  } else {
+    setText('ov_best', 'Enter conversion data across tabs.');
+    setText('ov_weakest', 'Enter conversion data across tabs.');
+  }
+
+  // Weak stage
+  setText('ov_rec', findWeakStage());
+}
+
+function findWeakStage(){
+  var months = ['jul','aug','sep'];
+  // Check NL
+  for(var i=0;i<months.length;i++){
+    var m=months[i], del=v('nl_'+m+'_delivered');
+    if(del>0 && v('nl_'+m+'_opens')/del*100 < 45) return 'Newsletter open rate is red in '+{jul:'July',aug:'August',sep:'September'}[m]+' — fix before next send.';
+  }
+  // Check blog
+  for(var i=0;i<months.length;i++){
+    var m=months[i], eng=v('blog_'+m+'_eng');
+    if(eng>0 && eng<60) return {jul:'July',aug:'August',sep:'September'}[m]+' blog engaged sessions are red — revise angle or distribution.';
+  }
+  // Check social ER
+  var IG0=579, igPrev=IG0;
+  for(var i=0;i<months.length;i++){
+    var m=months[i];
+    var fol=v('ig_'+m+'_fol')||igPrev;
+    var eng2=v('ig_'+m+'_likes')+v('ig_'+m+'_comments')+v('ig_'+m+'_shares')+v('ig_'+m+'_saves');
+    if(eng2>0 && eng2/fol*100 < 2.5) return 'Social IG engagement rate is red in '+{jul:'July',aug:'August',sep:'September'}[m]+' — change content angle or format.';
+    if(fol>0) igPrev=fol;
+  }
+  // Yellow newsletter
+  for(var i=0;i<months.length;i++){
+    var m=months[i], del=v('nl_'+m+'_delivered');
+    if(del>0 && v('nl_'+m+'_opens')/del*100 < 55) return 'Newsletter open rate is yellow — optimize subject line or send timing.';
+  }
+  return 'All tracked channels are on track. Focus on growing conversion volume in Q4.';
+}
+
+// ─── Clear helpers ────────────────────────────────────────────────────────────
+function clearSection(tag){
+  // tag: 'nl_jul' | 'blog_aug' | 'soc_sep'
+  var parts = tag.split('_');
+  var channel = parts[0]; // nl | blog | soc
+  var month = parts[1];   // jul | aug | sep
+
+  FIELD_IDS.forEach(function(id){
+    var match = false;
+    if(channel === 'soc'){
+      var prefixes = SOC_PREFIXES[month] || [];
+      match = prefixes.some(function(p){ return id.indexOf(p + '_') === 0; });
+    } else {
+      match = id.indexOf(channel + '_' + month + '_') === 0;
+    }
+    if(match){ var el = document.getElementById(id); if(el) el.value = ''; }
+  });
+  autoSave();
+}
+
+// ─── Ctrl-bar actions ─────────────────────────────────────────────────────────
+function saveAll(btn){
+  autoSave();
+  var ds = new Date().toLocaleDateString('en-US', {month:'long', day:'numeric', year:'numeric'});
+  document.getElementById('footer_date').textContent = 'Saved: ' + ds + ' · Source: GA4 · GHL · Meta Insights · GBP';
+  var orig = btn.textContent;
+  btn.textContent = 'Saved ✓';
+  btn.style.cssText = 'background:#1d6b2a;color:#fff;border-color:#1d6b2a';
+  setTimeout(function(){ btn.textContent = orig; btn.style.cssText = ''; }, 1600);
+}
+
+function resetMonth(){
+  var m = prompt('Reset which month? Enter: jul, aug, or sep');
+  if(!m) return;
+  m = m.toLowerCase().trim();
+  if(m !== 'jul' && m !== 'aug' && m !== 'sep'){ alert('Invalid entry. Use jul, aug, or sep.'); return; }
+  if(!confirm('Clear all ' + m + ' data across all tabs?')) return;
+  FIELD_IDS.forEach(function(id){
+    if(id.indexOf('_' + m + '_') !== -1){ var el = document.getElementById(id); if(el) el.value = ''; }
+  });
+  autoSave();
+}
+
+function resetAll(){
+  if(!confirm('Clear all data across all tabs? This cannot be undone.')) return;
+  FIELD_IDS.forEach(function(id){ var el = document.getElementById(id); if(el) el.value = ''; });
+  localStorage.removeItem('804_v3');
+  calculate();
+}
+
+function restoreDemo(){
+  if(!confirm('Load demo data? This will overwrite all current inputs.')) return;
+  FIELD_IDS.forEach(function(id){
+    var el = document.getElementById(id);
+    if(el) el.value = DEMO[id] || '';
+  });
+  autoSave();
+}
+
+// ─── Load on init ─────────────────────────────────────────────────────────────
+function loadSaved(){
+  var raw = localStorage.getItem('804_v3');
+  if(!raw) return;
+  try {
+    var data = JSON.parse(raw);
+    FIELD_IDS.forEach(function(id){
+      if(data[id] !== undefined){ var el = document.getElementById(id); if(el) el.value = data[id]; }
+    });
+    updateOverviewTotals();
+  } catch(e){}
+}
+
+document.addEventListener('DOMContentLoaded', loadSaved);
+</script>
+</body>
+</html>
